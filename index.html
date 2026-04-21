@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A practice page for learning how to deploy static sites using AWS CodeCommit and CI/CD pipelines." />
+  <title>🚀 My First CodeCommit Deploy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0a0e1a;
+      --surface: #111827;
+      --surface2: #1a2236;
+      --accent: #6366f1;
+      --accent2: #a855f7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --border: #1e293b;
+      --glow: rgba(99, 102, 241, 0.3);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated Background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 40% at 20% 10%, rgba(99,102,241,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(168,85,247,0.10) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Hero ── */
+    header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 5rem 1.5rem 3rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.35);
+      color: #a5b4fc;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1.8rem;
+      animation: fadeDown 0.6s ease both;
+    }
+
+    .badge .dot {
+      width: 7px; height: 7px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    header h1 {
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      font-weight: 900;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #c7d2fe 0%, #a78bfa 50%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeDown 0.7s 0.1s ease both;
+    }
+
+    header p.subtitle {
+      margin-top: 1.2rem;
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 540px;
+      margin-inline: auto;
+      line-height: 1.7;
+      animation: fadeDown 0.7s 0.2s ease both;
+    }
+
+    .hero-actions {
+      margin-top: 2rem;
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeDown 0.7s 0.3s ease both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.6rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 0 20px var(--glow);
+    }
+    .btn-primary:hover { box-shadow: 0 0 35px rgba(99,102,241,0.5); }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: #a5b4fc; }
+
+    /* ── Main Content ── */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1.5rem 5rem;
+    }
+
+    /* ── Section Header ── */
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .section-title span.icon { font-size: 1.3rem; }
+
+    /* ── Step Cards ── */
+    .steps-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: 1fr;
+      margin-bottom: 3rem;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem 1.8rem;
+      display: flex;
+      gap: 1.2rem;
+      align-items: flex-start;
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+      cursor: default;
+    }
+    .step-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(99,102,241,0.12);
+    }
+
+    .step-number {
+      flex-shrink: 0;
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #fff;
+      box-shadow: 0 0 14px var(--glow);
+    }
+
+    .step-body h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+    .step-body p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── Code Block ── */
+    .code-block {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1.6rem;
+      margin-bottom: 3rem;
+      overflow-x: auto;
+    }
+
+    .code-block .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.9rem;
+    }
+
+    .code-block .code-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #a5b4fc;
+      background: rgba(99,102,241,0.12);
+      border: 1px solid rgba(99,102,241,0.25);
+      border-radius: 6px;
+      padding: 0.25rem 0.7rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .copy-btn:hover { background: rgba(99,102,241,0.25); }
+
+    pre {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.88rem;
+      line-height: 1.8;
+      color: #c9d1d9;
+      white-space: pre;
+    }
+
+    pre .cmd  { color: #79c0ff; }
+    pre .flag { color: #d2a8ff; }
+    pre .url  { color: #a5d6ff; }
+    pre .comment { color: #6e7681; font-style: italic; }
+
+    /* ── Info Cards ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.4rem;
+      text-align: center;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .info-card:hover {
+      border-color: var(--accent2);
+      transform: translateY(-3px);
+    }
+
+    .info-card .emoji { font-size: 2rem; margin-bottom: 0.8rem; }
+    .info-card h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.3rem; }
+    .info-card p  { font-size: 0.83rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── Status bar ── */
+    .status-bar {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+    .status-dot.green  { background: var(--success); box-shadow: 0 0 8px var(--success); }
+    .status-dot.yellow { background: var(--warning); box-shadow: 0 0 8px var(--warning); }
+    .status-dot.purple { background: var(--accent);  box-shadow: 0 0 8px var(--glow); }
+
+    /* ── Footer ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 2rem 1rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    footer strong { color: var(--text); }
+
+    /* ── Animations ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.35; }
+    }
+
+    /* ── Responsive ── */
+    @media (min-width: 640px) {
+      .steps-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── HERO ── -->
+  <header>
+    <div class="badge">
+      <span class="dot"></span>
+      AWS CodeCommit · CI/CD Practice
+    </div>
+    <h1>Deploy with<br/>AWS CodeCommit</h1>
+    <p class="subtitle">
+      A hands-on reference page for learning how to version, commit, and deploy static web pages
+      using AWS CodeCommit and CodePipeline.
+    </p>
+    <div class="hero-actions">
+      <a href="#steps" class="btn btn-primary">▶ &nbsp;Get Started</a>
+      <a href="https://docs.aws.amazon.com/codecommit/" target="_blank" rel="noopener" class="btn btn-outline">📄 &nbsp;AWS Docs</a>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ── DEPLOYMENT STATUS ── -->
+    <div class="status-bar">
+      <div class="status-item">
+        <span class="status-dot green"></span>
+        <span>Repository: <strong>Active</strong></span>
+      </div>
+      <div class="status-item">
+        <span class="status-dot yellow"></span>
+        <span>Pipeline: <strong>Pending deploy</strong></span>
+      </div>
+      <div class="status-item">
+        <span class="status-dot purple"></span>
+        <span>Branch: <strong>main</strong></span>
+      </div>
+    </div>
+
+    <!-- ── STEPS ── -->
+    <h2 class="section-title" id="steps">
+      <span class="icon">🗺️</span> Deployment Steps
+    </h2>
+    <div class="steps-grid">
+
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-body">
+          <h3>Create a Repository</h3>
+          <p>Log in to the AWS Console → navigate to <em>CodeCommit</em> → click <strong>Create repository</strong> and give it a name.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-body">
+          <h3>Set Up Git Credentials</h3>
+          <p>Under <em>IAM → Users → Security credentials</em>, generate HTTPS Git credentials and save them locally.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-body">
+          <h3>Clone & Add Files</h3>
+          <p>Clone the empty repo, copy your <code>index.html</code> in, then commit and push to the <code>main</code> branch.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">4</div>
+        <div class="step-body">
+          <h3>Create a Pipeline</h3>
+          <p>Use <em>CodePipeline</em> to auto-deploy on every push — connect Source (CodeCommit) → Deploy (S3 / Amplify).</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">5</div>
+        <div class="step-body">
+          <h3>Enable S3 Static Hosting</h3>
+          <p>Create an S3 bucket, enable <em>Static website hosting</em>, set <code>index.html</code> as the entry point.</p>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-number">6</div>
+        <div class="step-body">
+          <h3>Push & Watch it Deploy 🎉</h3>
+          <p>Make any change, do <code>git push</code>, and your pipeline will automatically deploy the new version in seconds.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── COMMANDS ── -->
+    <h2 class="section-title">
+      <span class="icon">💻</span> Essential Git Commands
+    </h2>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">bash</span>
+        <button class="copy-btn" id="copyBtn" onclick="copyCommands()">Copy</button>
+      </div>
+      <pre id="codeSnippet"><span class="comment"># 1. Clone your CodeCommit repo</span>
+<span class="cmd">git</span> <span class="flag">clone</span> <span class="url">https://git-codecommit.&lt;region&gt;.amazonaws.com/v1/repos/&lt;repo-name&gt;</span>
+
+<span class="comment"># 2. Move into the project folder</span>
+<span class="cmd">cd</span> &lt;repo-name&gt;
+
+<span class="comment"># 3. Copy your HTML file here, then stage all changes</span>
+<span class="cmd">git</span> <span class="flag">add</span> .
+
+<span class="comment"># 4. Commit with a message</span>
+<span class="cmd">git</span> <span class="flag">commit</span> -m <span class="url">"Initial deploy: add index.html"</span>
+
+<span class="comment"># 5. Push to the main branch → triggers the pipeline</span>
+<span class="cmd">git</span> <span class="flag">push</span> origin main</pre>
+    </div>
+
+    <!-- ── KEY CONCEPTS ── -->
+    <h2 class="section-title">
+      <span class="icon">💡</span> Key Concepts
+    </h2>
+    <div class="info-grid">
+      <div class="info-card">
+        <div class="emoji">📦</div>
+        <h4>CodeCommit</h4>
+        <p>Fully managed Git repository service hosted on AWS — no servers to manage.</p>
+      </div>
+      <div class="info-card">
+        <div class="emoji">⚙️</div>
+        <h4>CodePipeline</h4>
+        <p>Orchestrates automatic builds and deployments triggered by every code push.</p>
+      </div>
+      <div class="info-card">
+        <div class="emoji">🪣</div>
+        <h4>S3 Static Hosting</h4>
+        <p>Host HTML, CSS & JS files directly from an S3 bucket at low cost.</p>
+      </div>
+      <div class="info-card">
+        <div class="emoji">🔐</div>
+        <h4>IAM Credentials</h4>
+        <p>Use HTTPS Git credentials from IAM to authenticate your <code>git push</code> securely.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>Made with ❤️ to practice <strong>AWS CodeCommit</strong> deployments &nbsp;·&nbsp; Edit → Commit → Push → Live 🚀</p>
+  </footer>
+
+  <script>
+    // ── Copy button ──
+    function copyCommands() {
+      const raw = `# 1. Clone your CodeCommit repo
+git clone https://git-codecommit.<region>.amazonaws.com/v1/repos/<repo-name>
+
+# 2. Move into the project folder
+cd <repo-name>
+
+# 3. Copy your HTML file here, then stage all changes
+git add .
+
+# 4. Commit with a message
+git commit -m "Initial deploy: add index.html"
+
+# 5. Push to the main branch – triggers the pipeline
+git push origin main`;
+
+      navigator.clipboard.writeText(raw).then(() => {
+        const btn = document.getElementById('copyBtn');
+        btn.textContent = '✓ Copied!';
+        btn.style.color = '#10b981';
+        setTimeout(() => { btn.textContent = 'Copy'; btn.style.color = ''; }, 2000);
+      });
+    }
+
+    // ── Scroll-fade-in for cards ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.step-card, .info-card').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(24px)';
+      el.style.transition = 'opacity 0.5s ease, transform 0.5s ease, border-color 0.25s, box-shadow 0.25s';
+      observer.observe(el);
+    });
+  </script>
+
+</body>
+</html>
